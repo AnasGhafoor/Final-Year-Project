@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+   <!-- In the header section -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Our Products</h1>
+    {% if current_user.is_authenticated and current_user.role in ['admin', 'superadmin'] %}
+    <a href="{{ url_for('main.add_product') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Add New Product
+    </a>
+    {% endif %}
+</div>
+
+    <style>
+        .card-img-top {
+            object-fit: cover;
+            height: 200px;
+        }
+        .card-title {
+            min-height: 48px;
+        }
+        .card-text {
+            min-height: 60px;
+        }
+    </style>
+
+    <div class="row row-cols-1 row-cols-md-4 g-3">
+        {% for product in products %}
+        <!-- For each product card -->
+<div class="col">
+    <div class="card h-100">
+        <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}">
+        <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="card-text">{{ product.description|truncate(100) }}</p>
+            <p class="text-success h5">${{ "%.2f"|format(product.price) }}</p>
+            <div class="mt-auto">
+                <a href="{{ url_for('main.product_detail', product_id=product.id) }}" 
+                   class="btn btn-primary w-100 mb-2">
+                    View Details
+                </a>
+                {% if current_user.is_authenticated %}
+                <button class="btn btn-outline-secondary w-100" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#reviewModal{{ product.id }}">
+                    Add Review
+                </button>
+                {% else %}
+                <p class="text-muted">Please <a href="{{ url_for('main.login') }}">login</a> to review</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- Review Modal for each product -->
+        <div class="modal fade" id="reviewModal{{ product.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Review {{ product.name }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('main.add_review', product_id=product.id) }}">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Your Review</label>
+                                <textarea class="form-control" name="review_text" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Rating</label>
+                                <select class="form-select" name="rating" required>
+                                    <option value="5">★★★★★ (5)</option>
+                                    <option value="4">★★★★☆ (4)</option>
+                                    <option value="3">★★★☆☆ (3)</option>
+                                    <option value="2">★★☆☆☆ (2)</option>
+                                    <option value="1">★☆☆☆☆ (1)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
